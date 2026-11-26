@@ -1,0 +1,41 @@
+[Unit]
+Description=Zora AI Assistant — Terminal + API
+Documentation=https://github.com/zora-ai/zora
+After=network.target
+Wants=network-online.target
+
+[Service]
+# ── Identity ──────────────────────────────────────────────────────────────────
+# Change to the user who installed Zora.
+# Run: whoami   to get your username.
+User=CHANGE_TO_YOUR_USER
+Group=CHANGE_TO_YOUR_USER
+
+# ── Paths ─────────────────────────────────────────────────────────────────────
+WorkingDirectory=/opt/zora
+EnvironmentFile=/opt/zora/.env
+
+# ── Run the REST API (background mode) ───────────────────────────────────────
+# Change to 'telegram' or 'whatsapp' if you want that interface as the service.
+ExecStart=/opt/zora/venv/bin/python main.py api
+
+# ── Restart policy ───────────────────────────────────────────────────────────
+Restart=on-failure
+RestartSec=5s
+StartLimitIntervalSec=60s
+StartLimitBurst=3
+
+# ── Logging ───────────────────────────────────────────────────────────────────
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=zora
+
+# ── Hardening ─────────────────────────────────────────────────────────────────
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/opt/zora /home/%u/.zora
+
+[Install]
+WantedBy=multi-user.target
